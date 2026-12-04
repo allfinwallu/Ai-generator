@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Video Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4">
+
+  <div class="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+    <h1 class="text-2xl font-bold text-white mb-1">AI Video Generator</h1>
+    <p class="text-sm text-slate-400 mb-6">Masukkan ide atau topik konten, AI akan meracik naskah, suara, dan video secara otomatis.</p>
+
+    <form id="videoForm" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-300 mb-1">Topik / Ide Konten</label>
+        <textarea id="topik" rows="3" required
+          placeholder="Contoh: Tips merawat rambut pria agar tetap rapi dan sehat seharian..."
+          class="w-full rounded-xl bg-slate-800 border border-slate-700 p-3 text-sm text-white focus:outline-none focus:border-indigo-500"></textarea>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-sm font-medium text-slate-300 mb-1">Rasio Video</label>
+          <select id="rasio" class="w-full rounded-xl bg-slate-800 border border-slate-700 p-3 text-sm text-white">
+            <option value="9:16">9:16 (TikTok / Reels)</option>
+            <option value="16:9">16:9 (YouTube)</option>
+            <option value="1:1">1:1 (Feed / Persegi)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-300 mb-1">Gaya Suara</label>
+          <select id="suara" class="w-full rounded-xl bg-slate-800 border border-slate-700 p-3 text-sm text-white">
+            <option value="pria_tegas">Pria - Tegas & Santai</option>
+            <option value="wanita_ramah">Wanita - Ramah & Ceria</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" id="btnSubmit"
+        class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3 rounded-xl transition">
+        Generate Video Sekarang
+      </button>
+    </form>
+
+    <!-- Status Loading -->
+    <div id="loadingBox" class="hidden mt-6 p-4 rounded-xl bg-slate-800/70 border border-slate-700 text-center">
+      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-400 mx-auto mb-3"></div>
+      <p class="text-sm font-medium text-indigo-300">Sedang memproses video di cloud...</p>
+      <p class="text-xs text-slate-400 mt-1">Biasanya memakan waktu 1–2 menit. Jangan tutup halaman ini.</p>
+    </div>
+
+    <!-- Hasil Video -->
+    <div id="resultBox" class="hidden mt-6 space-y-3">
+      <p class="text-sm font-semibold text-emerald-400">Video berhasil dibuat!</p>
+      <video id="videoPlayer" controls class="w-full rounded-xl bg-black"></video>
+      <a id="downloadLink" href="#" download="video-ai.mp4" target="_blank"
+        class="block text-center w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-xl text-sm">
+        Download Video (.MP4)
+      </a>
+    </div>
+  </div>
+
+  <script>
+    // GANTI LINK DI BAWAH DENGAN URL WEBHOOK MAKE.COM ANDA
+    const WEBHOOK_URL = "https://hook.us2.make.com/af7jzxg8eyp1fzpsidlar204grwk55mc";
+
+    const form = document.getElementById("videoForm");
+    const btnSubmit = document.getElementById("btnSubmit");
+    const loadingBox = document.getElementById("loadingBox");
+    const resultBox = document.getElementById("resultBox");
+    const videoPlayer = document.getElementById("videoPlayer");
+    const downloadLink = document.getElementById("downloadLink");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const payload = {
+        topik: document.getElementById("topik").value.trim(),
+        rasio: document.getElementById("rasio").value,
+        suara: document.getElementById("suara").value
+      };
+
+      btnSubmit.disabled = true;
+      btnSubmit.classList.add("opacity-50");
+      loadingBox.classList.remove("hidden");
+      resultBox.classList.add("hidden");
+
+      try {
+        const res = await fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+
+        if (data.video_url) {
+          videoPlayer.src = data.video_url;
+          downloadLink.href = data.video_url;
+          resultBox.classList.remove("hidden");
+        } else {
+          alert("Data terkirim ke Make.com! (" + JSON.stringify(data) + ")");
+        }
+      } catch (err) {
+        alert("Gagal terhubung ke Webhook: " + err.message);
+      } finally {
+        loadingBox.classList.add("hidden");
+        btnSubmit.disabled = false;
+        btnSubmit.classList.remove("opacity-50");
+      }
+    });
+  </script>
+</body>
+</html>
