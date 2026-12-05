@@ -3,114 +3,215 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Video Generator</title>
+  <title>AI Video Generator — Bang All</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4">
+<body class="bg-[#090a0f] text-slate-100 min-h-screen flex items-center justify-center p-4 font-sans">
 
-  <div class="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
-    <h1 class="text-2xl font-bold text-white mb-1">AI Video Generator</h1>
-    <p class="text-sm text-slate-400 mb-6">Masukkan ide atau topik konten, AI akan meracik naskah, suara, dan video secara otomatis.</p>
+  <div class="w-full max-w-xl bg-[#11131f] border border-slate-800/80 rounded-2xl p-6 sm:p-8 shadow-2xl">
+    <h1 class="text-2xl font-bold text-white tracking-tight">AI Video Generator</h1>
+    <p class="text-sm text-slate-400 mt-1 mb-6">
+      Masukkan ide atau topik konten, AI akan meracik naskah, suara, dan video secara otomatis.
+    </p>
 
-    <form id="videoForm" class="space-y-4">
+    <!-- Form Input -->
+    <form id="videoForm" class="space-y-5">
       <div>
-        <label class="block text-sm font-medium text-slate-300 mb-1">Topik / Ide Konten</label>
-        <textarea id="topik" rows="3" required
-          placeholder="Contoh: Tips merawat rambut pria agar tetap rapi dan sehat seharian..."
-          class="w-full rounded-xl bg-slate-800 border border-slate-700 p-3 text-sm text-white focus:outline-none focus:border-indigo-500"></textarea>
+        <label for="topik" class="block text-sm font-medium text-slate-300 mb-2">
+          Topik / Ide Konten
+        </label>
+        <textarea
+          id="topik"
+          rows="3"
+          required
+          placeholder="Contoh: fakta seru game baru roblox..."
+          class="w-full bg-[#090a0f] border border-slate-700/80 rounded-xl p-3.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
+        ></textarea>
       </div>
 
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label class="block text-sm font-medium text-slate-300 mb-1">Rasio Video</label>
-          <select id="rasio" class="w-full rounded-xl bg-slate-800 border border-slate-700 p-3 text-sm text-white">
+          <label for="rasio" class="block text-sm font-medium text-slate-300 mb-2">
+            Rasio Video
+          </label>
+          <select
+            id="rasio"
+            class="w-full bg-[#090a0f] border border-slate-700/80 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-indigo-500 transition"
+          >
             <option value="9:16">9:16 (TikTok / Reels)</option>
-            <option value="16:9">16:9 (YouTube)</option>
-            <option value="1:1">1:1 (Feed / Persegi)</option>
+            <option value="16:9">16:9 (YouTube Landscape)</option>
+            <option value="1:1">1:1 (Square Feed)</option>
           </select>
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-slate-300 mb-1">Gaya Suara</label>
-          <select id="suara" class="w-full rounded-xl bg-slate-800 border border-slate-700 p-3 text-sm text-white">
-            <option value="pria_tegas">Pria - Tegas & Santai</option>
-            <option value="wanita_ramah">Wanita - Ramah & Ceria</option>
+          <label for="suara" class="block text-sm font-medium text-slate-300 mb-2">
+            Gaya Suara
+          </label>
+          <select
+            id="suara"
+            class="w-full bg-[#090a0f] border border-slate-700/80 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-indigo-500 transition"
+          >
+            <option value="id-ID-ArdiNeural">Pria - Tegas & Santai</option>
+            <option value="id-ID-GadisNeural">Wanita - Ramah & Jelas</option>
           </select>
         </div>
       </div>
 
-      <button type="submit" id="btnSubmit"
-        class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3 rounded-xl transition">
+      <button
+        type="submit"
+        id="submitBtn"
+        class="w-full bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-3.5 rounded-xl transition shadow-lg shadow-indigo-600/20"
+      >
         Generate Video Sekarang
       </button>
     </form>
 
     <!-- Status Loading -->
-    <div id="loadingBox" class="hidden mt-6 p-4 rounded-xl bg-slate-800/70 border border-slate-700 text-center">
-      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-400 mx-auto mb-3"></div>
-      <p class="text-sm font-medium text-indigo-300">Sedang memproses video di cloud...</p>
-      <p class="text-xs text-slate-400 mt-1">Biasanya memakan waktu 1–2 menit. Jangan tutup halaman ini.</p>
+    <div id="loadingBox" class="hidden mt-6 bg-[#090a0f] border border-slate-800 rounded-xl p-6 text-center">
+      <div class="w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+      <p class="text-sm font-semibold text-indigo-400">Sedang memproses video di cloud...</p>
+      <p class="text-xs text-slate-500 mt-1">Biasanya memakan waktu sekitar 1 menit. Jangan tutup halaman ini.</p>
     </div>
 
-    <!-- Hasil Video -->
-    <div id="resultBox" class="hidden mt-6 space-y-3">
-      <p class="text-sm font-semibold text-emerald-400">Video berhasil dibuat!</p>
-      <video id="videoPlayer" controls class="w-full rounded-xl bg-black"></video>
-      <a id="downloadLink" href="#" download="video-ai.mp4" target="_blank"
-        class="block text-center w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-xl text-sm">
-        Download Video (.MP4)
-      </a>
+    <!-- Kotak Error -->
+    <div id="errorBox" class="hidden mt-6 bg-red-950/40 border border-red-800/70 rounded-xl p-4 text-sm text-red-300"></div>
+
+    <!-- Hasil Video Player + Download -->
+    <div id="resultBox" class="hidden mt-6 bg-[#090a0f] border border-slate-800 rounded-xl p-4 space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Video Siap Diputar</span>
+        <button id="resetBtn" type="button" class="text-xs text-slate-400 hover:text-white underline">
+          Buat Video Baru
+        </button>
+      </div>
+
+      <div class="rounded-lg overflow-hidden bg-black flex justify-center">
+        <video
+          id="videoPlayer"
+          controls
+          playsinline
+          class="max-h-[460px] w-auto rounded-lg"
+        ></video>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <a
+          id="downloadBtn"
+          href="#"
+          download="ai-video.mp4"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex-1 text-center bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3 px-4 rounded-xl text-sm transition shadow-lg shadow-emerald-600/20"
+        >
+          Download Video MP4
+        </a>
+        <button
+          id="copyLinkBtn"
+          type="button"
+          class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium py-3 px-4 rounded-xl text-sm transition"
+        >
+          Salin Link MP4
+        </button>
+      </div>
     </div>
   </div>
 
   <script>
-    // GANTI LINK DI BAWAH DENGAN URL WEBHOOK MAKE.COM ANDA
-    const WEBHOOK_URL = "https://hook.us2.make.com/af7jzxg8eyp1fzpsidlar204grwk55mc";
+    // GANTI DENGAN URL WEBHOOK MAKE.COM ANDA
+    const WEBHOOK_URL = "https://hook.us2.make.com/GANTI_DENGAN_ID_WEBHOOK_ANDA";
 
     const form = document.getElementById("videoForm");
-    const btnSubmit = document.getElementById("btnSubmit");
+    const submitBtn = document.getElementById("submitBtn");
     const loadingBox = document.getElementById("loadingBox");
+    const errorBox = document.getElementById("errorBox");
     const resultBox = document.getElementById("resultBox");
     const videoPlayer = document.getElementById("videoPlayer");
-    const downloadLink = document.getElementById("downloadLink");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const copyLinkBtn = document.getElementById("copyLinkBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    let currentVideoUrl = "";
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
 
-      const payload = {
-        topik: document.getElementById("topik").value.trim(),
-        rasio: document.getElementById("rasio").value,
-        suara: document.getElementById("suara").value
-      };
+      const topik = document.getElementById("topik").value.trim();
+      const rasio = document.getElementById("rasio").value;
+      const suara = document.getElementById("suara").value;
 
-      btnSubmit.disabled = true;
-      btnSubmit.classList.add("opacity-50");
+      if (!topik) return;
+
+      // Reset tampilan
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Memproses...";
       loadingBox.classList.remove("hidden");
+      errorBox.classList.add("hidden");
       resultBox.classList.add("hidden");
+      videoPlayer.pause();
+      videoPlayer.removeAttribute("src");
 
       try {
-        const res = await fetch(WEBHOOK_URL, {
+        const response = await fetch(WEBHOOK_URL, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            topik: topik,
+            rasio: rasio,
+            suara: suara
+          })
         });
 
-        const data = await res.json();
+        const rawText = await response.text();
+        let data;
 
-        if (data.video_url) {
-          videoPlayer.src = data.video_url;
-          downloadLink.href = data.video_url;
-          resultBox.classList.remove("hidden");
-        } else {
-          alert("Data terkirim ke Make.com! (" + JSON.stringify(data) + ")");
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          throw new Error("Respons server bukan JSON valid: " + rawText);
         }
-      } catch (err) {
-        alert("Gagal terhubung ke Webhook: " + err.message);
-      } finally {
+
+        if (!data.videoUrl) {
+          throw new Error("Link video tidak ditemukan di respons Make.com. Pastikan skenario dalam status Active.");
+        }
+
+        currentVideoUrl = data.videoUrl;
+        videoPlayer.src = currentVideoUrl;
+        downloadBtn.href = currentVideoUrl;
+
         loadingBox.classList.add("hidden");
-        btnSubmit.disabled = false;
-        btnSubmit.classList.remove("opacity-50");
+        resultBox.classList.remove("hidden");
+        videoPlayer.play().catch(() => {});
+      } catch (err) {
+        loadingBox.classList.add("hidden");
+        errorBox.textContent = "Gagal membuat video: " + err.message;
+        errorBox.classList.remove("hidden");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Generate Video Sekarang";
       }
+    });
+
+    copyLinkBtn.addEventListener("click", async () => {
+      if (!currentVideoUrl) return;
+      try {
+        await navigator.clipboard.writeText(currentVideoUrl);
+        copyLinkBtn.textContent = "Link Tersalin!";
+        setTimeout(() => {
+          copyLinkBtn.textContent = "Salin Link MP4";
+        }, 2000);
+      } catch {
+        prompt("Salin link MP4 berikut:", currentVideoUrl);
+      }
+    });
+
+    resetBtn.addEventListener("click", () => {
+      videoPlayer.pause();
+      resultBox.classList.add("hidden");
+      document.getElementById("topik").value = "";
+      document.getElementById("topik").focus();
     });
   </script>
 </body>
